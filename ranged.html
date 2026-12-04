@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fernkampfbeschreibungen</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #11131a;
+      color: #f3f0e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      --accent: #e8c77a;
+      --ambient: #28243a;
+      --page: #11131a;
+      --panel: rgb(25 26 36 / 92%);
+      --edge: #444052;
+      --tint: rgb(232 199 122 / 8%);
+      --muted: #c4c0ce;
+      --body-text: #f3f0e8;
+      --control: #15151d;
+      --control-text: #f3f0e8;
+      --control-edge: #625d70;
+      margin: 0;
+      min-height: 100vh;
+      padding: 3rem 1rem;
+      color: var(--body-text);
+      background:
+        radial-gradient(ellipse at top, var(--ambient) 0, transparent 55%),
+        var(--page);
+      transition: background 350ms ease;
+    }
+
+    body[data-tone="schlicht"] {
+      color-scheme: light;
+      --accent: #315d4c;
+      --ambient: #e8f0eb;
+      --page: #f7f8f6;
+      --panel: rgb(255 255 255 / 96%);
+      --edge: #d8ded8;
+      --tint: #edf4ef;
+      --muted: #59665f;
+      --body-text: #252b27;
+      --control: #fff;
+      --control-text: #252b27;
+      --control-edge: #bdc9c0;
+    }
+
+    body[data-tone="dramatisch"] {
+      --accent: #ffc45c;
+      --ambient: #592b20;
+      --panel: rgb(39 27 29 / 95%);
+      --edge: #79513a;
+      --tint: rgb(255 196 92 / 9%);
+    }
+
+    body[data-tone="horror"] {
+      --accent: #d78a9c;
+      --ambient: #371c36;
+      --panel: rgb(28 21 33 / 96%);
+      --edge: #5c354b;
+      --tint: rgb(215 138 156 / 9%);
+    }
+
+    body[data-tone="humorvoll"] {
+      color-scheme: light;
+      --accent: #a83b14;
+      --ambient: #ff9a3d;
+      --page: #fff2a6;
+      --panel: rgb(255 250 210 / 97%);
+      --edge: #f0ad42;
+      --tint: #fff0bb;
+      --muted: #65502f;
+      --body-text: #332721;
+      --control: #fffce7;
+      --control-text: #332721;
+      --control-edge: #d9a74f;
+    }
+
+    main {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-nav a {
+      color: var(--accent);
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .page-nav a:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      color: var(--accent);
+      font-family: Georgia, serif;
+      font-size: clamp(2rem, 6vw, 3rem);
+    }
+
+    .intro {
+      margin: 0 0 2rem;
+      color: var(--muted);
+    }
+
+    .controls,
+    .description-card {
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
+      transition: background 350ms ease, border-color 350ms ease;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      padding: 1.25rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.5rem;
+      color: var(--accent);
+      font-weight: 650;
+    }
+
+    select,
+    input[type="file"] {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--control-edge);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      background: var(--control);
+      color: var(--control-text);
+      font: inherit;
+    }
+
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .file-picker {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    .description-card {
+      margin-top: 1.25rem;
+      padding: clamp(1.25rem, 4vw, 2rem);
+    }
+
+    .description-card h2 {
+      margin: 0 0 0.35rem;
+      color: var(--accent);
+      font-family: Georgia, serif;
+      font-size: 1.65rem;
+    }
+
+    .detail {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .severity {
+      display: inline-block;
+      margin: 0 0 1.25rem;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 0.65rem 0.85rem;
+      background: var(--tint);
+      color: var(--body-text);
+      font-weight: 650;
+    }
+
+    .description {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    body[data-tone="dramatisch"] .description,
+    body[data-tone="horror"] .description {
+      font-family: Georgia, serif;
+    }
+
+    body[data-tone="humorvoll"] .description {
+      font-size: 1.15rem;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin: 1rem 0 0;
+      color: var(--muted);
+    }
+
+    .status.error {
+      color: #ff9a9a;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="page-nav" aria-label="Seitennavigation">
+      <a href="index.html">← Beschreibung wählen</a>
+      <a href="melee.html">Nahkampfbeschreibungen</a>
+    </nav>
+    <h1>Fernkampfbeschreibungen</h1>
+    <p class="intro">Wähle eine Fernkampfwaffe, den Erzählton und die Schwere des Treffers.</p>
+
+    <section class="controls" aria-label="Fernkampfangriff auswählen">
+      <label for="weapon-select">
+        Waffe
+        <select id="weapon-select" disabled>
+          <option value="">CSV wird geladen …</option>
+        </select>
+      </label>
+
+      <label for="tone-select">
+        Erzählton
+        <select id="tone-select" disabled>
+          <option value="">Erzählton auswählen</option>
+        </select>
+      </label>
+
+      <label for="severity-select">
+        Schweregrad
+        <select id="severity-select" disabled>
+          <option value="">Schweregrad auswählen</option>
+        </select>
+      </label>
+
+      <label class="file-picker" for="csv-file">
+        CSV-Datei auswählen, falls sie nicht automatisch geladen wird
+        <input id="csv-file" type="file" accept=".csv,text/csv">
+      </label>
+    </section>
+
+    <section class="description-card" aria-live="polite" aria-atomic="true">
+      <h2 id="weapon-name">Waffe auswählen</h2>
+      <p class="detail" id="attack-detail"></p>
+      <p class="severity" id="severity-name">Wähle einen Schweregrad aus.</p>
+      <p class="description" id="description">Wähle eine Waffe, einen Erzählton und einen Schweregrad.</p>
+    </section>
+    <p class="status" id="status" role="status"></p>
+  </main>
+
+  <script>
+    const weaponSelect = document.querySelector("#weapon-select");
+    const toneSelect = document.querySelector("#tone-select");
+    const severitySelect = document.querySelector("#severity-select");
+    const fileInput = document.querySelector("#csv-file");
+    const status = document.querySelector("#status");
+    const descriptionsByWeapon = new Map();
+    const severityLabels = {
+      light: "Leicht",
+      medium: "Mittel",
+      severe: "Schwer",
+      gore: "Gore"
+    };
+    const toneThemes = {
+      "Schlicht": "schlicht",
+      "Dramatisch": "dramatisch",
+      "Düster/Horror": "horror",
+      "Humorvoll": "humorvoll"
+    };
+    let toneColumns = [];
+    let availableSeverities = [];
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const character = text[i];
+        if (insideQuotes) {
+          if (character === '"' && text[i + 1] === '"') {
+            field += '"';
+            i += 1;
+          } else if (character === '"') {
+            insideQuotes = false;
+          } else {
+            field += character;
+          }
+        } else if (character === '"' && field.length === 0) {
+          insideQuotes = true;
+        } else if (character === ";") {
+          row.push(field);
+          field = "";
+        } else if (character === "\n" || character === "\r") {
+          row.push(field);
+          if (row.some((cell) => cell.trim() !== "")) {
+            rows.push(row);
+          }
+          row = [];
+          field = "";
+          if (character === "\r" && text[i + 1] === "\n") {
+            i += 1;
+          }
+        } else {
+          field += character;
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        if (row.some((cell) => cell.trim() !== "")) {
+          rows.push(row);
+        }
+      }
+      return rows;
+    }
+
+    function loadCsv(text) {
+      const rows = parseCsv(text);
+      if (rows.length < 2) {
+        throw new Error("Die CSV-Datei enthält keine Angriffsbeschreibungen.");
+      }
+
+      const headers = rows[0].map((header, index) =>
+        (index === 0 ? header.replace(/^\uFEFF/, "") : header).trim()
+      );
+      const weaponIndex = headers.indexOf("Weapon");
+      const severityIndex = headers.indexOf("Effect");
+      toneColumns = headers.filter((header) =>
+        ["Schlicht", "Dramatisch", "Düster/Horror", "Humorvoll"].includes(header)
+      );
+
+      if (weaponIndex < 0 || severityIndex < 0 || toneColumns.length === 0) {
+        throw new Error("Die CSV benötigt Weapon, Effect und mindestens einen Erzählton.");
+      }
+
+      descriptionsByWeapon.clear();
+      const foundSeverities = new Set();
+      for (const cells of rows.slice(1)) {
+        const weapon = (cells[weaponIndex] || "").trim();
+        const severity = (cells[severityIndex] || "").trim().toLowerCase();
+        if (!weapon || !severity) {
+          continue;
+        }
+        if (!severityLabels[severity]) {
+          throw new Error(`Unbekannter Schweregrad in der CSV: ${severity}`);
+        }
+
+        const descriptions = {};
+        for (const tone of toneColumns) {
+          descriptions[tone] = (cells[headers.indexOf(tone)] || "").trim();
+        }
+        if (!descriptionsByWeapon.has(weapon)) {
+          descriptionsByWeapon.set(weapon, new Map());
+        }
+        descriptionsByWeapon.get(weapon).set(severity, descriptions);
+        foundSeverities.add(severity);
+      }
+
+      if (descriptionsByWeapon.size === 0) {
+        throw new Error("In der CSV wurden keine Waffen gefunden.");
+      }
+
+      const severityOrder = ["light", "medium", "severe", "gore"];
+      availableSeverities = severityOrder.filter((severity) => foundSeverities.has(severity));
+
+      weaponSelect.replaceChildren(new Option("Waffe auswählen", ""));
+      for (const weapon of [...descriptionsByWeapon.keys()].sort((a, b) => a.localeCompare(b, "de"))) {
+        weaponSelect.add(new Option(weapon, weapon));
+      }
+      toneSelect.replaceChildren(new Option("Erzählton auswählen", ""));
+      for (const tone of toneColumns) {
+        toneSelect.add(new Option(tone, tone));
+      }
+
+      weaponSelect.disabled = false;
+      toneSelect.disabled = false;
+      severitySelect.disabled = false;
+      updateSeverityOptions();
+      status.textContent = `${descriptionsByWeapon.size} Fernkampfwaffen geladen.`;
+      status.classList.remove("error");
+      updateDescription();
+    }
+
+    function updateSeverityOptions() {
+      const selectedSeverity = severitySelect.value;
+      const showGore = toneSelect.value === "Düster/Horror";
+      const allowedSeverities = availableSeverities.filter(
+        (severity) => severity !== "gore" || showGore
+      );
+
+      severitySelect.replaceChildren(new Option("Schweregrad auswählen", ""));
+      for (const severity of allowedSeverities) {
+        severitySelect.add(new Option(severityLabels[severity], severity));
+      }
+      severitySelect.value = allowedSeverities.includes(selectedSeverity) ? selectedSeverity : "";
+      updateDescription();
+    }
+
+    function updateDescription() {
+      const weapon = weaponSelect.value;
+      const tone = toneSelect.value;
+      const severity = severitySelect.value;
+      const weaponDescriptions = descriptionsByWeapon.get(weapon);
+      const description = weaponDescriptions && weaponDescriptions.get(severity);
+      const text = description && tone ? description[tone] : "";
+
+      document.body.dataset.tone = toneThemes[tone] || "";
+      document.querySelector("#weapon-name").textContent = weapon || "Waffe auswählen";
+      document.querySelector("#attack-detail").textContent = tone || "";
+      document.querySelector("#severity-name").textContent =
+        severity ? `Schweregrad: ${severityLabels[severity]}` : "Wähle einen Schweregrad aus.";
+      document.querySelector("#description").textContent =
+        text || (weapon && tone && severity
+          ? "Für diese Kombination ist keine Beschreibung hinterlegt."
+          : "Wähle eine Waffe, einen Erzählton und einen Schweregrad.");
+    }
+
+    weaponSelect.addEventListener("change", updateDescription);
+    toneSelect.addEventListener("change", updateSeverityOptions);
+    severitySelect.addEventListener("change", updateDescription);
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        return;
+      }
+      try {
+        loadCsv(await file.text());
+      } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("error");
+      }
+    });
+
+    fetch("./ranged.csv")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`CSV konnte nicht geladen werden (HTTP ${response.status}).`);
+        }
+        return response.text();
+      })
+      .then(loadCsv)
+      .catch(() => {
+        weaponSelect.replaceChildren(new Option("CSV-Datei auswählen", ""));
+        document.querySelector("#description").textContent =
+          "Die CSV konnte nicht automatisch geladen werden. Wähle die Datei oben aus.";
+        status.textContent = "Tipp: Lege ranged.html und ranged.csv in denselben Ordner und öffne die Seite über einen lokalen Webserver.";
+        status.classList.remove("error");
+      });
+  </script>
+</body>
+</html>

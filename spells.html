@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zauberbeschreibungen</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #11131a;
+      color: #f3f0e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      --accent: #e8c77a;
+      --ambient: #28243a;
+      --page: #11131a;
+      --panel: rgb(25 26 36 / 92%);
+      --edge: #444052;
+      --tint: rgb(232 199 122 / 8%);
+      --muted: #c4c0ce;
+      --body-text: #f3f0e8;
+      --control: #15151d;
+      --control-text: #f3f0e8;
+      --control-edge: #625d70;
+      margin: 0;
+      min-height: 100vh;
+      padding: 3rem 1rem;
+      color: var(--body-text);
+      background:
+        radial-gradient(ellipse at top, var(--ambient) 0, transparent 55%),
+        var(--page);
+      transition: background 350ms ease;
+    }
+
+    body[data-tone="schlicht"] {
+      color-scheme: light;
+      --accent: #315d4c;
+      --ambient: #e8f0eb;
+      --page: #f7f8f6;
+      --panel: rgb(255 255 255 / 96%);
+      --edge: #d8ded8;
+      --tint: #edf4ef;
+      --muted: #59665f;
+      --body-text: #252b27;
+      --control: #fff;
+      --control-text: #252b27;
+      --control-edge: #bdc9c0;
+    }
+
+    body[data-tone="dramatisch"] {
+      --accent: #ffc45c;
+      --ambient: #592b20;
+      --panel: rgb(39 27 29 / 95%);
+      --edge: #79513a;
+      --tint: rgb(255 196 92 / 9%);
+    }
+
+    body[data-tone="horror"] {
+      --accent: #d78a9c;
+      --ambient: #371c36;
+      --panel: rgb(28 21 33 / 96%);
+      --edge: #5c354b;
+      --tint: rgb(215 138 156 / 9%);
+    }
+
+    body[data-tone="humorvoll"] {
+      color-scheme: light;
+      --accent: #a83b14;
+      --ambient: #ff9a3d;
+      --page: #fff2a6;
+      --panel: rgb(255 250 210 / 97%);
+      --edge: #f0ad42;
+      --tint: #fff0bb;
+      --muted: #65502f;
+      --body-text: #332721;
+      --control: #fffce7;
+      --control-text: #332721;
+      --control-edge: #d9a74f;
+    }
+
+    main {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      color: var(--accent);
+      font-family: Georgia, serif;
+      font-size: clamp(2rem, 6vw, 3rem);
+    }
+
+    .intro {
+      margin: 0 0 2rem;
+      color: var(--muted);
+    }
+
+    .controls,
+    .description-card {
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
+      transition: background 350ms ease, border-color 350ms ease;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      padding: 1.25rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.5rem;
+      color: var(--accent);
+      font-weight: 650;
+    }
+
+    select,
+    input[type="file"] {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--control-edge);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      background: var(--control);
+      color: var(--control-text);
+      font: inherit;
+    }
+
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .file-picker {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    .description-card {
+      margin-top: 1.25rem;
+      padding: clamp(1.25rem, 4vw, 2rem);
+    }
+
+    .description-card h2 {
+      margin: 0 0 0.35rem;
+      color: var(--accent);
+      font-family: Georgia, serif;
+      font-size: 1.65rem;
+    }
+
+    .tone-name {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .spell-level {
+      margin: 0 0 0.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .components {
+      display: grid;
+      gap: 0.3rem;
+      margin: 0 0 1.25rem;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 0.65rem 0.85rem;
+      background: var(--tint);
+    }
+
+    .components-label {
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .components-value {
+      color: var(--body-text);
+      font-size: 1rem;
+    }
+
+    .description {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    body[data-tone="dramatisch"] .description,
+    body[data-tone="horror"] .description {
+      font-family: Georgia, serif;
+    }
+
+    body[data-tone="humorvoll"] .description {
+      font-size: 1.15rem;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin: 1rem 0 0;
+      color: var(--muted);
+    }
+
+    .status.error {
+      color: #ff9a9a;
+    }
+
+    .page-nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-nav a {
+      color: var(--accent);
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .page-nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="page-nav" aria-label="Seitennavigation">
+      <a href="index.html">← Beschreibung wählen</a>
+    </nav>
+    <h1>Zauberbeschreibungen</h1>
+    <p class="intro">Wähle einen Zauber und den passenden Erzählton für deine Runde.</p>
+
+    <section class="controls" aria-label="Zauber auswählen">
+      <label for="level-select">
+        Zaubergrad
+        <select id="level-select" disabled>
+          <option value="all">Alle Grade</option>
+        </select>
+      </label>
+
+      <label for="spell-select">
+        Zauber
+        <select id="spell-select" disabled>
+          <option value="">CSV wird geladen …</option>
+        </select>
+      </label>
+
+      <label for="tone-select">
+        Erzählton
+        <select id="tone-select" disabled>
+          <option value="">Erzählton auswählen</option>
+        </select>
+      </label>
+
+      <label class="file-picker" for="csv-file">
+        CSV-Datei auswählen, falls sie nicht automatisch geladen wird
+        <input id="csv-file" type="file" accept=".csv,text/csv">
+      </label>
+    </section>
+
+    <section class="description-card" aria-live="polite" aria-atomic="true">
+      <h2 id="spell-name">Zauber auswählen</h2>
+      <p class="spell-level" id="spell-level"></p>
+      <p class="tone-name" id="tone-name"></p>
+      <div class="components">
+        <span class="components-label">Komponenten</span>
+        <span class="components-value" id="components">Wähle einen Zauber aus.</span>
+      </div>
+      <p class="description" id="description">Lade die Zauberdaten, um eine Beschreibung anzuzeigen.</p>
+    </section>
+    <p class="status" id="status" role="status"></p>
+  </main>
+
+  <script>
+    const levelSelect = document.querySelector("#level-select");
+    const spellSelect = document.querySelector("#spell-select");
+    const toneSelect = document.querySelector("#tone-select");
+    const fileInput = document.querySelector("#csv-file");
+    const status = document.querySelector("#status");
+    const rowsBySpell = new Map();
+    let toneColumns = [];
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const character = text[i];
+
+        if (insideQuotes) {
+          if (character === '"' && text[i + 1] === '"') {
+            field += '"';
+            i += 1;
+          } else if (character === '"') {
+            insideQuotes = false;
+          } else {
+            field += character;
+          }
+        } else if (character === '"' && field.length === 0) {
+          insideQuotes = true;
+        } else if (character === ";") {
+          row.push(field);
+          field = "";
+        } else if (character === "\n" || character === "\r") {
+          row.push(field);
+          if (row.some((cell) => cell.trim() !== "")) {
+            rows.push(row);
+          }
+          row = [];
+          field = "";
+          if (character === "\r" && text[i + 1] === "\n") {
+            i += 1;
+          }
+        } else {
+          field += character;
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        if (row.some((cell) => cell.trim() !== "")) {
+          rows.push(row);
+        }
+      }
+
+      return rows;
+    }
+
+    function loadCsv(text) {
+      const rows = parseCsv(text);
+      if (rows.length < 2) {
+        throw new Error("Die CSV-Datei enthält keine Zauberdaten.");
+      }
+
+      const headers = rows[0].map((header, index) =>
+        (index === 0 ? header.replace(/^\uFEFF/, "") : header).trim()
+      );
+      const spellIndex = headers.indexOf("Spruch");
+      const levelIndex = headers.indexOf("Grad");
+      const componentsIndex = headers.indexOf("Komponenten");
+      toneColumns = headers.filter((header) =>
+        ["Schlicht", "Dramatisch", "Düster/Horror", "Humorvoll"].includes(header)
+      );
+
+      if (spellIndex < 0 || levelIndex < 0 || componentsIndex < 0 || toneColumns.length === 0) {
+        throw new Error("Die CSV benötigt die Spalten Spruch, Grad, Komponenten und mindestens einen Erzählton.");
+      }
+
+      rowsBySpell.clear();
+      for (const cells of rows.slice(1)) {
+        const spell = (cells[spellIndex] || "").trim();
+        if (!spell) {
+          continue;
+        }
+
+        const spellData = {
+          level: (cells[levelIndex] || "").trim(),
+          components: (cells[componentsIndex] || "").trim(),
+          descriptions: {}
+        };
+        for (const tone of toneColumns) {
+          spellData.descriptions[tone] = (cells[headers.indexOf(tone)] || "").trim();
+        }
+        rowsBySpell.set(spell, spellData);
+      }
+
+      if (rowsBySpell.size === 0) {
+        throw new Error("In der CSV wurden keine Zauber gefunden.");
+      }
+
+      const levels = [...new Set([...rowsBySpell.values()].map((spell) => spell.level).filter(Boolean))]
+        .sort((a, b) => {
+          if (a === "Zaubertrick") return -1;
+          if (b === "Zaubertrick") return 1;
+          return a.localeCompare(b, "de", { numeric: true });
+        });
+      levelSelect.replaceChildren(new Option("Alle Grade", "all"));
+      for (const level of levels) {
+        levelSelect.add(new Option(level, level));
+      }
+
+      spellSelect.replaceChildren(new Option("Zauber auswählen", ""));
+      updateSpellOptions();
+      toneSelect.replaceChildren(new Option("Erzählton auswählen", ""));
+      for (const tone of toneColumns) {
+        toneSelect.add(new Option(tone, tone));
+      }
+
+      levelSelect.disabled = false;
+      spellSelect.disabled = false;
+      toneSelect.disabled = false;
+      status.textContent = `${rowsBySpell.size} Zauber aus ${levels.length} Graden geladen.`;
+      status.classList.remove("error");
+      updateDescription();
+    }
+
+    function updateSpellOptions() {
+      const selectedSpell = spellSelect.value;
+      const spells = [...rowsBySpell.entries()]
+        .filter(([, spell]) => levelSelect.value === "all" || spell.level === levelSelect.value)
+        .map(([name]) => name)
+        .sort((a, b) => a.localeCompare(b, "de"));
+
+      spellSelect.replaceChildren(new Option("Zauber auswählen", ""));
+      for (const spell of spells) {
+        spellSelect.add(new Option(spell, spell));
+      }
+      spellSelect.value = spells.includes(selectedSpell) ? selectedSpell : "";
+      updateDescription();
+    }
+
+    function updateDescription() {
+      const spell = rowsBySpell.get(spellSelect.value);
+      const tone = toneSelect.value;
+      const toneThemes = {
+        "Schlicht": "schlicht",
+        "Dramatisch": "dramatisch",
+        "Düster/Horror": "horror",
+        "Humorvoll": "humorvoll"
+      };
+      document.body.dataset.tone = toneThemes[tone] || "";
+      document.querySelector("#spell-name").textContent = spellSelect.value || "Zauber auswählen";
+      document.querySelector("#spell-level").textContent = spell ? `Grad: ${spell.level}` : "";
+      document.querySelector("#tone-name").textContent = tone || "";
+      document.querySelector("#components").textContent =
+        spell ? spell.components || "Keine Komponenten angegeben." : "Wähle einen Zauber aus.";
+      document.querySelector("#description").textContent =
+        spell && tone ? spell.descriptions[tone] || "Für diesen Zauber ist keine Beschreibung in diesem Ton hinterlegt." :
+          "Wähle einen Zauber und einen Erzählton.";
+    }
+
+    levelSelect.addEventListener("change", updateSpellOptions);
+    spellSelect.addEventListener("change", updateDescription);
+    toneSelect.addEventListener("change", updateDescription);
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        return;
+      }
+      try {
+        loadCsv(await file.text());
+      } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("error");
+      }
+    });
+
+    fetch("./spelldescriptions.csv")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`CSV konnte nicht geladen werden (HTTP ${response.status}).`);
+        }
+        return response.text();
+      })
+      .then(loadCsv)
+      .catch(() => {
+        spellSelect.replaceChildren(new Option("CSV-Datei auswählen", ""));
+        document.querySelector("#description").textContent =
+          "Die CSV konnte nicht automatisch geladen werden. Wähle die Datei oben aus.";
+        status.textContent = "Tipp: Lege spells.html und spelldescriptions.csv in denselben Ordner und öffne die Seite über einen lokalen Webserver.";
+        status.classList.remove("error");
+      });
+  </script>
+</body>
+</html>

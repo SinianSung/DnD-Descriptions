@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beschreibungen für deine Runde</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #f3f0e8;
+      background: #11131a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 2rem 1rem;
+      place-items: center;
+      background: radial-gradient(ellipse at top, #28243a 0, transparent 60%), #11131a;
+    }
+
+    main {
+      width: min(100%, 1060px);
+    }
+
+    h1 {
+      margin: 0;
+      color: #e8c77a;
+      font-family: Georgia, serif;
+      font-size: clamp(2.2rem, 7vw, 3.5rem);
+      text-align: center;
+    }
+
+    .intro {
+      margin: 0.75rem 0 2.5rem;
+      color: #c4c0ce;
+      text-align: center;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 1.25rem;
+    }
+
+    .choice {
+      display: flex;
+      min-height: 230px;
+      flex-direction: column;
+      align-items: flex-start;
+      border: 1px solid #444052;
+      border-radius: 16px;
+      padding: 1.5rem;
+      background: rgb(25 26 36 / 92%);
+      color: inherit;
+      text-decoration: none;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .choice:hover,
+    .choice:focus-visible {
+      transform: translateY(-4px);
+      border-color: #e8c77a;
+      background: #232331;
+    }
+
+    .choice:focus-visible {
+      outline: 2px solid #e8c77a;
+      outline-offset: 3px;
+    }
+
+    .choice-icon {
+      margin-bottom: 1rem;
+      font-size: 2.25rem;
+    }
+
+    .choice h2 {
+      margin: 0 0 0.5rem;
+      color: #e8c77a;
+      font-family: Georgia, serif;
+      font-size: 1.6rem;
+    }
+
+    .choice p {
+      margin: 0;
+      color: #c4c0ce;
+      line-height: 1.6;
+    }
+
+    .choice-action {
+      margin-top: auto;
+      padding-top: 1.25rem;
+      color: #e8c77a;
+      font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .choice {
+        transition: none;
+      }
+
+      .choice:hover,
+      .choice:focus-visible {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Beschreibungen für deine Runde</h1>
+    <p class="intro">Was möchtest du für dein nächstes Abenteuer beschreiben?</p>
+    <nav class="choices" aria-label="Art der Beschreibung auswählen">
+      <a class="choice" href="spells.html">
+        <span class="choice-icon" aria-hidden="true">✦</span>
+        <h2>Zauber</h2>
+        <p>Wähle einen Zauber, seinen Grad und den passenden Erzählton.</p>
+        <span class="choice-action">Zu den Zaubern →</span>
+      </a>
+      <a class="choice" href="melee.html">
+        <span class="choice-icon" aria-hidden="true">⚔</span>
+        <h2>Nahkampfangriffe</h2>
+        <p>Wähle eine Waffe, den Erzählton und die Schwere des Treffers.</p>
+        <span class="choice-action">Zu den Nahkampfangriffen →</span>
+      </a>
+      <a class="choice" href="ranged.html">
+        <span class="choice-icon" aria-hidden="true">➶</span>
+        <h2>Fernkampfangriffe</h2>
+        <p>Wähle eine Fernkampfwaffe, den Erzählton und die Schwere des Treffers.</p>
+        <span class="choice-action">Zu den Fernkampfangriffen →</span>
+      </a>
+      <a class="choice" href="monster.html">
+        <span class="choice-icon" aria-hidden="true">♞</span>
+        <h2>Monsterangriffe</h2>
+        <p>Wähle zuerst einen offiziellen Monstertyp und danach Monster, Angriff und Schweregrad.</p>
+        <span class="choice-action">Zu den Monsterangriffen →</span>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>
