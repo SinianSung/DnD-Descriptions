@@ -201,6 +201,33 @@
       white-space: pre-wrap;
     }
 
+    .reroll-button {
+      margin: 0 0 1.25rem;
+      border: 1px solid var(--control-edge);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      background: var(--control);
+      color: var(--control-text);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .reroll-button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .reroll-button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .reroll-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
     body[data-tone="dramatisch"] .description,
     body[data-tone="horror"] .description {
       font-family: Georgia, serif;
@@ -222,7 +249,8 @@
 
     .page-nav {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
       margin-bottom: 1.5rem;
     }
 
@@ -241,6 +269,7 @@
   <main>
     <nav class="page-nav" aria-label="Seitennavigation">
       <a href="index.html">← Beschreibung wählen</a>
+      <a href="csv-guide.html">CSV-Anleitung</a>
     </nav>
     <h1>Zauberbeschreibungen</h1>
     <p class="intro">Wähle einen Zauber und den passenden Erzählton für deine Runde.</p>
@@ -281,6 +310,7 @@
         <span class="components-label">Komponenten</span>
         <span class="components-value" id="components">Wähle einen Zauber aus.</span>
       </div>
+      <button class="reroll-button" id="reroll-button" type="button" disabled>Neue Beschreibung</button>
       <p class="description" id="description">Lade die Zauberdaten, um eine Beschreibung anzuzeigen.</p>
     </section>
     <p class="status" id="status" role="status"></p>
@@ -290,10 +320,12 @@
     const levelSelect = document.querySelector("#level-select");
     const spellSelect = document.querySelector("#spell-select");
     const toneSelect = document.querySelector("#tone-select");
+    const rerollButton = document.querySelector("#reroll-button");
     const fileInput = document.querySelector("#csv-file");
     const status = document.querySelector("#status");
     const rowsBySpell = new Map();
     let toneColumns = [];
+    let selectedDescriptionIndex = -1;
 
     function parseCsv(text) {
       const rows = [];
@@ -370,15 +402,19 @@
           continue;
         }
 
-        const spellData = {
-          level: (cells[levelIndex] || "").trim(),
-          components: (cells[componentsIndex] || "").trim(),
-          descriptions: {}
-        };
+        const spellData = rowsBySpell.get(spell);
+        const description = {};
         for (const tone of toneColumns) {
-          spellData.descriptions[tone] = (cells[headers.indexOf(tone)] || "").trim();
+          description[tone] = (cells[headers.indexOf(tone)] || "").trim();
         }
-        rowsBySpell.set(spell, spellData);
+        if (!spellData) {
+          rowsBySpell.set(spell, {
+            level: (cells[levelIndex] || "").trim(),
+            components: (cells[componentsIndex] || "").trim(),
+            variants: []
+          });
+        }
+        rowsBySpell.get(spell).variants.push(description);
       }
 
       if (rowsBySpell.size === 0) {
@@ -426,9 +462,32 @@
       updateDescription();
     }
 
-    function updateDescription() {
+    function chooseDescription(variants, reroll, ready) {
+      const availableVariants = variants || [];
+      rerollButton.disabled = !ready || availableVariants.length < 2;
+      if (!ready || availableVariants.length === 0) {
+        selectedDescriptionIndex = -1;
+        return null;
+      }
+
+      if (reroll && availableVariants.length > 1) {
+        const nextIndex = Math.floor(Math.random() * (availableVariants.length - 1));
+        selectedDescriptionIndex =
+          nextIndex >= selectedDescriptionIndex ? nextIndex + 1 : nextIndex;
+      } else {
+        selectedDescriptionIndex = Math.floor(Math.random() * availableVariants.length);
+      }
+      return availableVariants[selectedDescriptionIndex];
+    }
+
+    function updateDescription(reroll = false) {
       const spell = rowsBySpell.get(spellSelect.value);
       const tone = toneSelect.value;
+      const description = chooseDescription(
+        spell && spell.variants,
+        reroll,
+        Boolean(spell && tone)
+      );
       const toneThemes = {
         "Schlicht": "schlicht",
         "Dramatisch": "dramatisch",
@@ -442,13 +501,14 @@
       document.querySelector("#components").textContent =
         spell ? spell.components || "Keine Komponenten angegeben." : "Wähle einen Zauber aus.";
       document.querySelector("#description").textContent =
-        spell && tone ? spell.descriptions[tone] || "Für diesen Zauber ist keine Beschreibung in diesem Ton hinterlegt." :
+        spell && tone ? description && description[tone] || "Für diesen Zauber ist keine Beschreibung in diesem Ton hinterlegt." :
           "Wähle einen Zauber und einen Erzählton.";
     }
 
     levelSelect.addEventListener("change", updateSpellOptions);
-    spellSelect.addEventListener("change", updateDescription);
-    toneSelect.addEventListener("change", updateDescription);
+    spellSelect.addEventListener("change", () => updateDescription());
+    toneSelect.addEventListener("change", () => updateDescription());
+    rerollButton.addEventListener("click", () => updateDescription(true));
     fileInput.addEventListener("change", async () => {
       const file = fileInput.files && fileInput.files[0];
       if (!file) {
