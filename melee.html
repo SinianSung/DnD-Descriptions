@@ -184,17 +184,6 @@
       font-size: 0.95rem;
     }
 
-    .severity {
-      display: inline-block;
-      margin: 0 0 1.25rem;
-      border-left: 3px solid var(--accent);
-      border-radius: 0 6px 6px 0;
-      padding: 0.65rem 0.85rem;
-      background: var(--tint);
-      color: var(--body-text);
-      font-weight: 650;
-    }
-
     .description {
       margin: 0;
       font-size: 1.1rem;
@@ -262,7 +251,6 @@
     <section class="description-card" aria-live="polite" aria-atomic="true">
       <h2 id="weapon-name">Waffe auswählen</h2>
       <p class="detail" id="attack-detail"></p>
-      <p class="severity" id="severity-name">Wähle einen Schweregrad aus.</p>
       <p class="description" id="description">Wähle eine Waffe, einen Erzählton und einen Schweregrad.</p>
     </section>
     <p class="status" id="status" role="status"></p>
@@ -428,9 +416,10 @@
 
       document.body.dataset.tone = toneThemes[tone] || "";
       document.querySelector("#weapon-name").textContent = weapon || "Waffe auswählen";
-      document.querySelector("#attack-detail").textContent = tone || "";
-      document.querySelector("#severity-name").textContent =
-        severity ? `Schweregrad: ${severityLabels[severity]}` : "Wähle einen Schweregrad aus.";
+      document.querySelector("#attack-detail").textContent = [
+        tone,
+        severity ? `Schweregrad: ${severityLabels[severity]}` : ""
+      ].filter(Boolean).join(" · ");
       document.querySelector("#description").textContent =
         text || (weapon && tone && severity
           ? "Für diese Kombination ist keine Beschreibung hinterlegt."
