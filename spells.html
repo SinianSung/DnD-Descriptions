@@ -289,6 +289,13 @@
         </select>
       </label>
 
+      <label for="class-select">
+        Klasse
+        <select id="class-select" disabled>
+          <option value="all">Alle Klassen</option>
+        </select>
+      </label>
+
       <label for="tone-select">
         Erzählton
         <select id="tone-select" disabled>
@@ -305,6 +312,7 @@
     <section class="description-card" aria-live="polite" aria-atomic="true">
       <h2 id="spell-name">Zauber auswählen</h2>
       <p class="spell-level" id="spell-level"></p>
+      <p class="spell-level" id="spell-classes"></p>
       <p class="tone-name" id="tone-name"></p>
       <div class="components">
         <span class="components-label">Komponenten</span>
@@ -319,12 +327,31 @@
   <script>
     const levelSelect = document.querySelector("#level-select");
     const spellSelect = document.querySelector("#spell-select");
+    const classSelect = document.querySelector("#class-select");
     const toneSelect = document.querySelector("#tone-select");
     const rerollButton = document.querySelector("#reroll-button");
     const fileInput = document.querySelector("#csv-file");
     const status = document.querySelector("#status");
     const rowsBySpell = new Map();
+    const availableClasses = [
+      "Artificer", "Barde", "Druide", "Hexenmeister",
+      "Kleriker", "Magier", "Mönch", "Paladin", "Schurke", "Waldläufer", "Zauberer"
+    ];
+    const classLabels = {
+      Artificer: "Artifizient (Artificer)",
+      Barde: "Barde (Bard)",
+      Druide: "Druide (Druid)",
+      Hexenmeister: "Hexenmeister (Warlock)",
+      Kleriker: "Kleriker (Cleric)",
+      Magier: "Magier (Wizard)",
+      Mönch: "Mönch (Monk)",
+      Paladin: "Paladin (Paladin)",
+      Schurke: "Schurke (Rogue)",
+      Waldläufer: "Waldläufer (Ranger)",
+      Zauberer: "Zauberer (Sorcerer)"
+    };
     let toneColumns = [];
+    let classColumns = [];
     let selectedDescriptionIndex = -1;
 
     function parseCsv(text) {
@@ -387,6 +414,7 @@
       const spellIndex = headers.indexOf("Spruch");
       const levelIndex = headers.indexOf("Grad");
       const componentsIndex = headers.indexOf("Komponenten");
+      classColumns = availableClasses.filter((className) => headers.includes(className));
       toneColumns = headers.filter((header) =>
         ["Schlicht", "Dramatisch", "Düster/Horror", "Humorvoll"].includes(header)
       );
@@ -404,6 +432,11 @@
 
         const spellData = rowsBySpell.get(spell);
         const description = {};
+        const classes = classColumns.filter((className) =>
+          ["x", "ja", "true", "1"].includes(
+            (cells[headers.indexOf(className)] || "").trim().toLocaleLowerCase("de")
+          )
+        );
         for (const tone of toneColumns) {
           description[tone] = (cells[headers.indexOf(tone)] || "").trim();
         }
@@ -411,8 +444,15 @@
           rowsBySpell.set(spell, {
             level: (cells[levelIndex] || "").trim(),
             components: (cells[componentsIndex] || "").trim(),
+            classes,
             variants: []
           });
+        } else {
+          for (const className of classes) {
+            if (!spellData.classes.includes(className)) {
+              spellData.classes.push(className);
+            }
+          }
         }
         rowsBySpell.get(spell).variants.push(description);
       }
@@ -431,6 +471,10 @@
       for (const level of levels) {
         levelSelect.add(new Option(level, level));
       }
+      classSelect.replaceChildren(new Option("Alle Klassen", "all"));
+      for (const className of classColumns) {
+        classSelect.add(new Option(classLabels[className], className));
+      }
 
       spellSelect.replaceChildren(new Option("Zauber auswählen", ""));
       updateSpellOptions();
@@ -441,6 +485,7 @@
 
       levelSelect.disabled = false;
       spellSelect.disabled = false;
+      classSelect.disabled = false;
       toneSelect.disabled = false;
       status.textContent = `${rowsBySpell.size} Zauber aus ${levels.length} Graden geladen.`;
       status.classList.remove("error");
@@ -451,6 +496,7 @@
       const selectedSpell = spellSelect.value;
       const spells = [...rowsBySpell.entries()]
         .filter(([, spell]) => levelSelect.value === "all" || spell.level === levelSelect.value)
+        .filter(([, spell]) => classSelect.value === "all" || spell.classes.includes(classSelect.value))
         .map(([name]) => name)
         .sort((a, b) => a.localeCompare(b, "de"));
 
@@ -497,6 +543,11 @@
       document.body.dataset.tone = toneThemes[tone] || "";
       document.querySelector("#spell-name").textContent = spellSelect.value || "Zauber auswählen";
       document.querySelector("#spell-level").textContent = spell ? `Grad: ${spell.level}` : "";
+      document.querySelector("#spell-classes").textContent = spell
+        ? `Klassen: ${spell.classes.length
+          ? spell.classes.map((className) => classLabels[className] || className).join(", ")
+          : "nicht angegeben"}`
+        : "";
       document.querySelector("#tone-name").textContent = tone || "";
       document.querySelector("#components").textContent =
         spell ? spell.components || "Keine Komponenten angegeben." : "Wähle einen Zauber aus.";
@@ -506,6 +557,7 @@
     }
 
     levelSelect.addEventListener("change", updateSpellOptions);
+    classSelect.addEventListener("change", updateSpellOptions);
     spellSelect.addEventListener("change", () => updateDescription());
     toneSelect.addEventListener("change", () => updateDescription());
     rerollButton.addEventListener("click", () => updateDescription(true));

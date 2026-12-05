@@ -187,11 +187,13 @@ Axt;light;Eine andere Variante.;Eine andere dramatische Variante.;Eine andere d�
     <section class="guide-section">
       <h2>Zauber</h2>
       <p>Datei: <code>spelldescriptions.csv</code> neben <code>spells.html</code>.</p>
-      <p>Pflichtspalten: <code>Spruch</code>, <code>Grad</code>, <code>Komponenten</code> und mindestens ein Erzählton aus der Liste oben.</p>
+      <p>Pflichtspalten: <code>Spruch</code>, <code>Grad</code>, <code>Komponenten</code>, die Klassen-Spalten unten und mindestens ein Erzählton aus der Liste oben.</p>
+      <p>Trage in der Spalte jeder verfügbaren Klasse <code>x</code> ein; nicht verfügbare Klassen bleiben leer. Die Seite bietet einen Klassenfilter und zeigt die verfügbaren Klassen beim Zauber an.</p>
+      <p>Klassen-Spalten: <code>Artificer</code>, <code>Barde</code>, <code>Druide</code>, <code>Hexenmeister</code>, <code>Kleriker</code>, <code>Magier</code>, <code>Mönch</code>, <code>Paladin</code>, <code>Schurke</code>, <code>Waldläufer</code>, <code>Zauberer</code>.</p>
       <h3>Beispiel</h3>
-      <pre><code>Spruch;Grad;Komponenten;Schlicht;Dramatisch;Düster/Horror;Humorvoll
-Feuerball;3. Grad;V, G, M;Ein Feuerball erscheint.;Eine Flammenkugel schießt los.;Eine glutrote Kugel verschlingt den Raum.;Der Feuerball bringt Licht und sehr viel Ärger.
-Feuerball;3. Grad;V, G, M;Eine andere Variante.;Eine andere dramatische Variante.;Eine andere düstere Variante.;Eine andere lustige Variante.</code></pre>
+      <pre><code>Spruch;Grad;Komponenten;Artificer;Barde;Druide;Hexenmeister;Kleriker;Magier;Mönch;Paladin;Schurke;Waldläufer;Zauberer;Schlicht;Dramatisch;Düster/Horror;Humorvoll
+Feuerball;3. Grad;V, G, M;;;;;;x;;;;;x;Ein Feuerball erscheint.;Eine Flammenkugel schießt los.;Eine glutrote Kugel verschlingt den Raum.;Der Feuerball bringt Licht und sehr viel Ärger.
+Feuerball;3. Grad;V, G, M;;;;;;x;;;;;x;Eine andere Variante.;Eine andere dramatische Variante.;Eine andere düstere Variante.;Eine andere lustige Variante.</code></pre>
       <p>Für Varianten desselben Zaubers müssen <code>Spruch</code>, <code>Grad</code> und <code>Komponenten</code> gleich bleiben.</p>
     </section>
 

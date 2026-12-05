@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root version="5.1" dataversion="20260124" release="11|CoreRPG:8">
+	<npc>
+		<abilities>
+			<charisma>
+				<savemodifier type="number">0</savemodifier>
+				<score type="number">14</score>
+			</charisma>
+			<constitution>
+				<savemodifier type="number">0</savemodifier>
+				<score type="number">16</score>
+			</constitution>
+			<dexterity>
+				<savemodifier type="number">0</savemodifier>
+				<score type="number">20</score>
+			</dexterity>
+			<intelligence>
+				<savemodifier type="number">0</savemodifier>
+				<score type="number">12</score>
+			</intelligence>
+			<strength>
+				<savemodifier type="number">0</savemodifier>
+				<score type="number">18</score>
+			</strength>
+			<wisdom>
+				<savemodifier type="number">0</savemodifier>
+				<score type="number">16</score>
+			</wisdom>
+		</abilities>
+		<ac type="number">17</ac>
+		<actions>
+			<id-00001>
+				<desc type="string">Horse-Face makes two whip attacks or one whip attack and one hoof attack.</desc>
+				<name type="string">Multiattack</name>
+			</id-00001>
+			<id-00002>
+				<desc type="string">*Melee Weapon Attack:* +9 to hit, reach 15 ft., one target. *Hit:* 14 (2d6 + 5) slashing damage plus 9 (2d8) necrotic damage. </desc>
+				<name type="string">Whip</name>
+			</id-00002>
+			<id-00003>
+				<desc type="string">*Melee Weapon Attack:* +9 to hit, reach 10 ft., one target. *Hit:* 13 (2d6 + 5) bludgeoning damage.  </desc>
+				<name type="string">Hoof</name>
+			</id-00003>
+			<id-00004>
+				<desc type="string">Horse-Face emits a horrifying screech. Each creature within 30 feet must succeed on a DC 16 Wisdom saving throw or be frightened for 1 minute. A frightened creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.  </desc>
+				<name type="string">Terrifying Whinny (Recharge 5-6)</name>
+			</id-00004>
+		</actions>
+		<alignment type="string">lawful evil</alignment>
+		<bonusactions />
+		<cr type="string">12</cr>
+		<damageimmunities type="string">poison</damageimmunities>
+		<damageresistances type="string">Cold, Fire, Lightning; Bludgeoning, Piercing, and Slashing from nonmagical attacks</damageresistances>
+		<damagethreshold type="number">0</damagethreshold>
+		<hd type="string">17d10 + 51</hd>
+		<hp type="number">151</hp>
+		<initiative>
+			<misc type="number">0</misc>
+		</initiative>
+		<innatespells />
+		<lairactions />
+		<languages type="string">Infernal, Common</languages>
+		<legendaryactions />
+		<locked type="number">1</locked>
+		<name type="string">Horseface</name>
+		<picture type="token">campaign/images/npcs/Token/horseface_token.png</picture>
+		<reactions />
+		<senses type="string">Darkvision 120 ft., Truesight 60 ft.</senses>
+		<size type="string">large</size>
+		<skills type="string">Stealth +9, Perception +7, Intimidation +6  </skills>
+		<speed type="string">40ft.</speed>
+		<spells />
+		<spellslots>
+			<level1 type="number">0</level1>
+			<level2 type="number">0</level2>
+			<level3 type="number">0</level3>
+			<level4 type="number">0</level4>
+			<level5 type="number">0</level5>
+			<level6 type="number">0</level6>
+			<level7 type="number">0</level7>
+			<level8 type="number">0</level8>
+			<level9 type="number">0</level9>
+		</spellslots>
+		<token type="token">campaign/images/npcs/Token/horseface_token.png</token>
+		<token3Dflat type="token">campaign/images/npcs/Token/horseface_token.png</token3Dflat>
+		<traits>
+			<id-00001>
+				<desc type="string">Horse-Face can move through other creatures and objects as if they were difficult terrain. It takes 5 (1d10) force damage if it ends its turn inside an object.  </desc>
+				<name type="string">Phantom Steed</name>
+			</id-00001>
+			<id-00002>
+				<desc type="string">Horse-Face’s whip attacks deal extra necrotic damage to creatures that are frightened or restrained.</desc>
+				<name type="string">Soul Whip</name>
+			</id-00002>
+			<id-00003>
+				<desc type="string"> When in dim light or darkness, Horse-Face can teleport up to 60 feet to an unoccupied space it can see.  </desc>
+				<name type="string">Shadow Step</name>
+			</id-00003>
+		</traits>
+		<type type="string">fiend</type>
+		<version type="string">2024</version>
+		<xp type="number">0</xp>
+	</npc>
+</root>
