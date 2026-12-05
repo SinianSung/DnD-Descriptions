@@ -70,18 +70,6 @@
     button.primary { border-color: #e4b962; background: #b58335; color: #181710; font-weight: 700; }
     button.primary:hover { background: #d3a75d; }
 
-    .database-help {
-      margin-top: 16px;
-      padding: 14px 18px;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: var(--panel);
-      color: var(--muted);
-      font: 0.88rem/1.6 system-ui, sans-serif;
-    }
-    .database-help summary { color: var(--accent); cursor: pointer; font-weight: 650; }
-    .database-help p { margin-bottom: 0; }
-
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -161,12 +149,6 @@
     </label>
     <button class="primary" type="submit">Generate NPCs</button>
   </form>
-
-  <details class="database-help">
-    <summary>How to expand the database</summary>
-    <p>Edit <code>npc_data.js</code> and keep it beside this HTML file. Add choices to an existing list, or copy a species entry under <code>species</code> and update its profile. The species menu is generated from those entries automatically, so adding a complete profile does not require changing the generator code.</p>
-    <p>Each species needs names, nations, body data, ability modifiers, colors, professions, beard data, and pupil data. Shared options such as hairstyles, voices, and facial expressions are in <code>appearance</code>.</p>
-  </details>
 
   <section aria-labelledby="results-heading">
     <div class="toolbar">
