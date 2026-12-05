@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mythenfeder</title>
+  <title>DnD-Hireling</title>
   <style>
     :root {
       color-scheme: dark;
@@ -26,14 +26,14 @@
     }
 
     main {
-      width: min(100%, 1060px);
+      width: min(100%, 900px);
     }
 
     h1 {
       margin: 0;
       color: #e8c77a;
       font-family: Georgia, serif;
-      font-size: clamp(2.2rem, 7vw, 3.5rem);
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
       text-align: center;
     }
 
@@ -114,44 +114,20 @@
 </head>
 <body>
   <main>
-    <h1>Mythenfeder</h1>
-    <p class="intro">Was möchtest du für dein nächstes Abenteuer beschreiben?</p>
-    <nav class="choices" aria-label="Art der Beschreibung auswählen">
-      <a class="choice" href="spells.html">
+    <h1>DnD-Hireling</h1>
+    <p class="intro">Choose a tool for your next D&amp;D adventure.</p>
+    <nav class="choices" aria-label="Choose a tool">
+      <a class="choice" href="descriptions.html">
         <span class="choice-icon" aria-hidden="true">✦</span>
-        <h2>Zauber</h2>
-        <p>Wähle einen Zauber, seinen Grad und den passenden Erzählton.</p>
-        <span class="choice-action">Zu den Zaubern →</span>
+        <h2>Descriptions</h2>
+        <p>Create evocative descriptions for spells, attacks, monsters, and conditions.</p>
+        <span class="choice-action">Open descriptions →</span>
       </a>
-      <a class="choice" href="melee.html">
-        <span class="choice-icon" aria-hidden="true">⚔</span>
-        <h2>Nahkampfangriffe</h2>
-        <p>Wähle eine Waffe, den Erzählton und die Schwere des Treffers.</p>
-        <span class="choice-action">Zu den Nahkampfangriffen →</span>
-      </a>
-      <a class="choice" href="ranged.html">
-        <span class="choice-icon" aria-hidden="true">➶</span>
-        <h2>Fernkampfangriffe</h2>
-        <p>Wähle eine Fernkampfwaffe, den Erzählton und die Schwere des Treffers.</p>
-        <span class="choice-action">Zu den Fernkampfangriffen →</span>
-      </a>
-      <a class="choice" href="monster.html">
-        <span class="choice-icon" aria-hidden="true">♞</span>
-        <h2>Monsterangriffe</h2>
-        <p>Wähle zuerst einen offiziellen Monstertyp und danach Monster, Angriff und Schweregrad.</p>
-        <span class="choice-action">Zu den Monsterangriffen →</span>
-      </a>
-      <a class="choice" href="conditions.html">
-        <span class="choice-icon" aria-hidden="true">◆</span>
-        <h2>Zustände</h2>
-        <p>Wähle einen D&amp;D-Zustand und eine passende Beschreibung für deinen Erzählton.</p>
-        <span class="choice-action">Zu den Zuständen →</span>
-      </a>
-      <a class="choice" href="csv-guide.html">
-        <span class="choice-icon" aria-hidden="true">▤</span>
-        <h2>CSV-Anleitung</h2>
-        <p>Erfahre, welche Spalten und Werte die Beschreibungsdateien benötigen.</p>
-        <span class="choice-action">Zur CSV-Anleitung →</span>
+      <a class="choice" href="converter.html">
+        <span class="choice-icon" aria-hidden="true">⇄</span>
+        <h2>NPC Converter</h2>
+        <p>Convert NPC stat blocks between Fantasy Grounds XML and Homebrewery Markdown.</p>
+        <span class="choice-action">Open converter →</span>
       </a>
     </nav>
   </main>
