@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171914">
+  <title>Fantasy NPC Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #171914;
+      color: #eee8d8;
+      font-synthesis: none;
+      --panel: #22241e;
+      --line: #44463a;
+      --muted: #b7b19e;
+      --accent: #d3a75d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 48px 24px 72px;
+      background:
+        radial-gradient(ellipse at 50% -20%, #41402c 0, transparent 54%),
+        #171914;
+    }
+
+    header { margin-bottom: 30px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font: 700 0.75rem/1.2 system-ui, sans-serif;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 500; }
+    header p:last-child { max-width: 620px; color: var(--muted); line-height: 1.6; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 14px;
+      align-items: end;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    label { display: grid; gap: 7px; color: var(--muted); font: 600 0.82rem system-ui, sans-serif; }
+    select, input, button {
+      min-height: 44px;
+      border: 1px solid #5b5b4b;
+      border-radius: 7px;
+      background: #191a16;
+      color: #eee8d8;
+      font: 500 0.95rem system-ui, sans-serif;
+    }
+    select, input { width: 100%; padding: 0 11px; }
+    button { padding: 0 16px; cursor: pointer; transition: background 120ms ease, border-color 120ms ease; }
+    button:hover { border-color: var(--accent); background: #303025; }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button.primary { border-color: #e4b962; background: #b58335; color: #181710; font-weight: 700; }
+    button.primary:hover { background: #d3a75d; }
+
+    .database-help {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      color: var(--muted);
+      font: 0.88rem/1.6 system-ui, sans-serif;
+    }
+    .database-help summary { color: var(--accent); cursor: pointer; font-weight: 650; }
+    .database-help p { margin-bottom: 0; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin: 28px 0 14px;
+    }
+    .toolbar h2 { margin: 0; font-size: 1.35rem; font-weight: 500; }
+    .toolbar-actions { display: flex; gap: 8px; }
+    .toolbar-actions button { min-height: 38px; font-size: 0.83rem; }
+    #status { min-height: 1.3em; margin: 0 0 12px; color: var(--muted); font: 0.85rem system-ui, sans-serif; }
+
+    .npc-card {
+      margin: 14px 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: linear-gradient(145deg, #24251e, #1d1e19);
+    }
+    .npc-card h3 { margin: 0 0 4px; color: var(--accent); font-size: 1.35rem; font-weight: 500; }
+    .subtitle { margin: 0 0 16px; color: var(--muted); font: 0.82rem system-ui, sans-serif; }
+    .description { line-height: 1.65; }
+    .description p { margin: 0.35em 0; }
+    .description .special { margin-top: 12px; color: #e2c58d; }
+    .description .trait { padding-left: 14px; color: #d2ccbb; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(55px, 1fr));
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .stat {
+      padding: 9px 5px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      text-align: center;
+      font: 0.78rem system-ui, sans-serif;
+    }
+    .stat strong { display: block; margin-top: 3px; color: var(--accent); font-size: 1.08rem; }
+    .empty { color: var(--muted); }
+
+    @media (max-width: 760px) {
+      body { padding: 30px 16px 48px; }
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls .primary { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      .controls { grid-template-columns: 1fr; }
+      .controls .primary { grid-column: auto; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      .stats { grid-template-columns: repeat(3, minmax(55px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">A tool for your next campaign</p>
+    <h1>Fantasy NPC Generator</h1>
+    <p>Create ready-to-use fantasy commoners with names, appearance, personality details, and D&amp;D-style ability scores. This page works offline and needs no installation.</p>
+  </header>
+
+  <form class="controls" id="generator-form">
+    <label for="species">Species
+      <select id="species">
+        <option value="any">Any species</option>
+      </select>
+    </label>
+    <label for="gender">Gender
+      <select id="gender">
+        <option value="random">Random</option>
+        <option value="m">Male</option>
+        <option value="w">Female</option>
+      </select>
+    </label>
+    <label for="count">Number of NPCs
+      <input id="count" type="number" min="1" max="30" value="5" required>
+    </label>
+    <button class="primary" type="submit">Generate NPCs</button>
+  </form>
+
+  <details class="database-help">
+    <summary>How to expand the database</summary>
+    <p>Edit <code>npc_data.js</code> and keep it beside this HTML file. Add choices to an existing list, or copy a species entry under <code>species</code> and update its profile. The species menu is generated from those entries automatically, so adding a complete profile does not require changing the generator code.</p>
+    <p>Each species needs names, nations, body data, ability modifiers, colors, professions, beard data, and pupil data. Shared options such as hairstyles, voices, and facial expressions are in <code>appearance</code>.</p>
+  </details>
+
+  <section aria-labelledby="results-heading">
+    <div class="toolbar">
+      <h2 id="results-heading">Your NPCs</h2>
+      <div class="toolbar-actions">
+        <button id="copy-button" type="button" disabled>Copy Markdown</button>
+        <button id="download-button" type="button" disabled>Download .md</button>
+      </div>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="results" aria-live="polite">
+      <p class="empty">Choose your options and generate a group to get started.</p>
+    </div>
+  </section>
+
+  <script src="npc_data.js"></script>
+  <script>
+    "use strict";
+
+    const DATA = window.NPC_DATA;
+    const attributeKeys = ["ST", "GE", "KO", "IN", "WE", "CH"];
+    const $ = (selector) => document.querySelector(selector);
+    const results = $("#results");
+    const status = $("#status");
+    let generated = [];
+
+    function pick(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function rollDice(count, sides) {
+      let total = 0;
+      for (let i = 0; i < count; i += 1) total += 1 + Math.floor(Math.random() * sides);
+      return total;
+    }
+
+    function pronouns(gender) {
+      return gender === "m" ? ["He", "his", "him"] : ["She", "her", "her"];
+    }
+
+    function article(word) {
+      return /^[aeiou]/i.test(word) ? "an" : "a";
+    }
+
+    function getName(gender, nation, speciesData) {
+      const firstNames = speciesData.names.firstByNation?.[nation] ?? speciesData.names.firstByGender;
+      return [
+        pick(firstNames[gender]),
+        pick(speciesData.names.familyNames) ?? "",
+      ];
+    }
+
+    function getAttributes(speciesData) {
+      const adjustments = speciesData.abilityModifiers;
+      return Object.fromEntries(attributeKeys.map((key) => [key, rollDice(3, 6) + adjustments[key]]));
+    }
+
+    function feetAndInches(cm) {
+      const totalInches = cm / 2.54;
+      let feet = Math.floor(totalInches / 12);
+      let inches = Math.round(totalInches % 12);
+      if (inches === 12) {
+        feet += 1;
+        inches = 0;
+      }
+      return [feet, inches];
+    }
+
+    function getAttributeDescription(attributes) {
+      const descriptions = [];
+      for (const key of attributeKeys) {
+        const value = attributes[key];
+        let band = "";
+        if (value >= 3 && value < 6) band = "verylow";
+        else if (value >= 6 && value < 9) band = "low";
+        else if (value > 13 && value < 16) band = "high";
+        else if (value >= 16 && value < 18) band = "veryhigh";
+        else if (value >= 18) band = "unnatural";
+        if (band) descriptions.push(pick(DATA.attributeDescriptions[key][band]));
+      }
+      return descriptions;
+    }
+
+    function getSpecialFeatures() {
+      const chance = Math.random();
+      if (chance < 0.5) return "";
+      const features = [...DATA.appearance.specialFeatures];
+      const first = pick(features);
+      if (chance < 0.9) return first;
+      features.splice(features.indexOf(first), 1);
+      return `${first}, ${pick(features)}`;
+    }
+
+    function createNpc(selectedSpecies, selectedGender) {
+      const species = selectedSpecies === "any" ? pick(Object.keys(DATA.species)) : selectedSpecies;
+      const speciesData = DATA.species[species];
+      const gender = selectedGender === "random" ? pick(["m", "w"]) : selectedGender;
+      const pronoun = pronouns(gender);
+      const nation = pick(speciesData.nations);
+      const name = getName(gender, nation, speciesData);
+      const hairStyle = pick(DATA.appearance.hairStyles[gender]);
+      const isBald = hairStyle.toLowerCase() === "bald";
+      const hairColor = isBald ? "" : pick(speciesData.hairColors);
+      const body = speciesData.body;
+      const height = body.baseh + Math.round(2.54 * rollDice(body.mod[0], body.mod[1]));
+      const weight = (body.basew + rollDice(body.mod[0], body.mod[1] * rollDice(body.modw[0], body.modw[1]))) / 2;
+      const attributes = getAttributes(speciesData);
+      const eyes = [pick(speciesData.eyeColors), pick(DATA.appearance.eyeShapes)];
+      const skin = [pick(DATA.appearance.skinTextures), pick(speciesData.skinColors)];
+      const voiceType = pick(Object.keys(DATA.appearance.voices));
+      const voice = [voiceType, pick(DATA.appearance.voices[voiceType])];
+      const beard = gender === "w" || Math.random() >= speciesData.beard.chance
+        ? ""
+        : pick(speciesData.beard.styles);
+      const pupil = Math.random() < speciesData.pupils.chance ? pick(speciesData.pupils.shapes) : "";
+      const special = getSpecialFeatures();
+      const face = pick(DATA.appearance.faceShapes);
+      const expression = pick(DATA.appearance.expressions);
+      const profession = pick(speciesData.professions);
+      const traits = getAttributeDescription(attributes);
+      const [feet, inches] = feetAndInches(height);
+      const firstName = name[0];
+
+      const description = [
+        `${firstName} ${name[1]} is ${article(species)} ${species} from ${nation}.`,
+        `${pronoun[0]} is ${article(profession)} ${profession}.`,
+        isBald
+          ? `${pronoun[0]} is bald and has ${eyes[0]}, ${eyes[1]} eyes and ${article(face)} ${face} face${beard ? ` and wears a ${beard}` : ""}.`
+          : `${pronoun[0]} has ${hairColor} hair in ${article(hairStyle)} ${hairStyle} hairstyle and ${eyes[0]}, ${eyes[1]} eyes and ${article(face)} ${face} face${beard ? ` and wears a ${beard}` : ""}.`,
+        `${firstName} has ${skin[1]} ${skin[0]} skin.`,
+        `${pronoun[0]} is ${height} cm tall (${feet}' ${inches}") and weighs ${weight.toFixed(1)} kg (${(weight * 2).toFixed(1)} lb).`,
+        `${firstName} has ${article(voice[0])} ${voice[0]}, ${voice[1]} voice.`,
+        `The expression on ${firstName}'s face is "${expression}".`,
+        ...traits,
+        ...(special ? [`Special features: ${special}`] : []),
+        ...(pupil ? [`The pupil shape is atypical: ${pupil} pupils`] : []),
+      ];
+
+      return { name: name.filter(Boolean).join(" "), species, nation, gender, attributes, traits, description };
+    }
+
+    function addText(parent, tag, text, className) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      if (className) element.className = className;
+      parent.append(element);
+      return element;
+    }
+
+    function renderNpc(npc) {
+      const card = document.createElement("article");
+      card.className = "npc-card";
+      addText(card, "h3", npc.name);
+      addText(card, "p", `${DATA.species[npc.species].displayName} · ${npc.nation}`, "subtitle");
+
+      const description = document.createElement("div");
+      description.className = "description";
+      for (const line of npc.description) {
+        const className = line.startsWith("Special features:") ? "special"
+          : line.startsWith("The pupil shape") ? "special"
+          : npc.traits.includes(line) ? "trait"
+          : "";
+        addText(description, "p", line, className);
+      }
+      card.append(description);
+
+      const stats = document.createElement("div");
+      stats.className = "stats";
+      for (const key of attributeKeys) {
+        const stat = document.createElement("div");
+        stat.className = "stat";
+        stat.append(document.createTextNode(key));
+        addText(stat, "strong", String(npc.attributes[key]));
+        stats.append(stat);
+      }
+      card.append(stats);
+      return card;
+    }
+
+    function toMarkdown(npc) {
+      const rows = attributeKeys.map((key) => `|${npc.attributes[key]} `).join("");
+      return `#### ${npc.name}\n\n${npc.description.join("\n\n")}\n\n|${attributeKeys.join(" |")} |\n|${attributeKeys.map(() => ":--").join("|")}|\n${rows}|\n`;
+    }
+
+    function generate(event) {
+      event.preventDefault();
+      const count = Number($("#count").value);
+      if (!Number.isInteger(count) || count < 1 || count > 30) {
+        status.textContent = "Choose a number between 1 and 30.";
+        $("#count").focus();
+        return;
+      }
+
+      generated = Array.from({ length: count }, () => createNpc($("#species").value, $("#gender").value));
+      results.replaceChildren(...generated.map(renderNpc));
+      $("#copy-button").disabled = false;
+      $("#download-button").disabled = false;
+      status.textContent = `Generated ${count} ${count === 1 ? "NPC" : "NPCs"}.`;
+    }
+
+    async function copyMarkdown() {
+      const markdown = generated.map(toMarkdown).join("\n");
+      try {
+        await navigator.clipboard.writeText(markdown);
+      } catch {
+        const field = document.createElement("textarea");
+        field.value = markdown;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) {
+          status.textContent = "Could not copy automatically. Use Download .md instead.";
+          return;
+        }
+      }
+      status.textContent = "NPCs copied as Markdown.";
+    }
+
+    function downloadMarkdown() {
+      const blob = new Blob([generated.map(toMarkdown).join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "npcs.md";
+      link.click();
+      URL.revokeObjectURL(url);
+      status.textContent = "Downloaded npcs.md.";
+    }
+
+    function validateDatabase() {
+      if (!DATA?.species || !DATA.appearance || !DATA.attributeDescriptions) return "Missing top-level database sections.";
+      const entries = Object.entries(DATA.species);
+      if (entries.length === 0) return "Add at least one species profile.";
+
+      for (const [id, profile] of entries) {
+        const lists = ["nations", "hairColors", "skinColors", "eyeColors", "professions"];
+        for (const key of lists) {
+          if (!Array.isArray(profile[key]) || profile[key].length === 0) return `${id}: add at least one value to ${key}.`;
+        }
+        if (!profile.displayName || !profile.body || !profile.abilityModifiers || !profile.names) return `${id}: complete the species profile.`;
+        if (!Array.isArray(profile.names.familyNames)) return `${id}: names.familyNames must be a list.`;
+        const namePools = profile.names.firstByGender
+          ? [profile.names.firstByGender]
+          : profile.nations.map((nation) => profile.names.firstByNation?.[nation]);
+        if (namePools.some((pool) => !pool?.m?.length || !pool?.w?.length)) return `${id}: provide male and female first names.`;
+        if (!profile.body.mod?.length || !profile.body.modw?.length) return `${id}: body needs mod and modw dice settings.`;
+        if (attributeKeys.some((key) => !Number.isFinite(profile.abilityModifiers[key]))) return `${id}: provide all six ability modifiers.`;
+        if (!profile.beard || !Array.isArray(profile.beard.styles) || !profile.pupils || !Array.isArray(profile.pupils.shapes)) {
+          return `${id}: complete beard and pupil settings.`;
+        }
+      }
+      return "";
+    }
+
+    const databaseIssue = validateDatabase();
+    if (databaseIssue) {
+      status.textContent = `Database error: ${databaseIssue}`;
+      $("#generator-form button[type='submit']").disabled = true;
+    } else {
+      for (const [species, speciesData] of Object.entries(DATA.species)) {
+        const option = document.createElement("option");
+        option.value = species;
+        option.textContent = speciesData.displayName;
+        $("#species").append(option);
+      }
+      $("#generator-form").addEventListener("submit", generate);
+      $("#copy-button").addEventListener("click", copyMarkdown);
+      $("#download-button").addEventListener("click", downloadMarkdown);
+    }
+
+  </script>
+</body>
+</html>
