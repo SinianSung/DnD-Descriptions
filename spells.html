@@ -275,6 +275,13 @@
     <p class="intro">Wähle einen Zauber und den passenden Erzählton für deine Runde.</p>
 
     <section class="controls" aria-label="Zauber auswählen">
+      <label for="class-select">
+        Klasse
+        <select id="class-select" disabled>
+          <option value="all">Alle Klassen</option>
+        </select>
+      </label>
+
       <label for="level-select">
         Zaubergrad
         <select id="level-select" disabled>
@@ -286,13 +293,6 @@
         Zauber
         <select id="spell-select" disabled>
           <option value="">CSV wird geladen …</option>
-        </select>
-      </label>
-
-      <label for="class-select">
-        Klasse
-        <select id="class-select" disabled>
-          <option value="all">Alle Klassen</option>
         </select>
       </label>
 
